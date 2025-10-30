@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento e Contrato - Regina Ribas</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #E5E5E5 0%, #F5F5DC 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: #8B4513;
+            text-align: center;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #FAF9F6;
+            border-radius: 8px;
+            border-left: 4px solid #D4AF37;
+        }
+
+        .form-section h3 {
+            color: #8B4513;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 0.4rem;
+            color: #2F4F4F;
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        table {
+            width: 100%;
+            margin-bottom: 1rem;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.8rem;
+            text-align: left;
+        }
+
+        th {
+            background-color: #8B4513;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        td input {
+            margin: 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #D4AF37 0%, #F4C430 100%);
+            color: #2F4F4F;
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #F4C430 0%, #D4AF37 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.remove-btn {
+            background: linear-gradient(135deg, #CD5C5C 0%, #DC143C 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        button.remove-btn:hover {
+            background: linear-gradient(135deg, #DC143C 0%, #CD5C5C 100%);
+        }
+
+        .valor-total {
+            font-weight: bold;
+            text-align: right;
+            margin-top: 1rem;
+            font-size: 1.4rem;
+            color: #8B4513;
+            padding: 1rem;
+            background: #F5F5DC;
+            border-radius: 8px;
+            border: 2px solid #D4AF37;
+        }
+
+        .center-button {
+            text-align: center;
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Estilos para o SweetAlert2 customizado */
+        .swal2-popup {
+            border-radius: 12px;
+            font-family: 'Georgia', serif;
+        }
+
+        .swal2-title {
+            color: #8B4513;
+        }
+
+        /* Loading Spinner Customizado */
+        .custom-loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #D4AF37;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .progress-step.active {
+            background: #FFF8DC;
+            border-left: 3px solid #D4AF37;
+        }
+
+        .progress-step.completed {
+            background: #E8F5E9;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .progress-step.error {
+            background: #FFEBEE;
+            border-left: 3px solid #F44336;
+        }
+
+        .step-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            main {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Regina Ribas</h1>
+        <p>DOCES FINOS</p>
+    </header>
+
+    <main>
+        <h2>Gerador de Orçamentos e Contratos</h2>
+        
+        <form id="orcamentoContratoForm">
+            <div class="form-section">
+                <h3>📋 Dados do Cliente</h3>
+                <div class="form-row">
+                    <div>
+                        <label for="nomeCliente">Nome do Cliente *</label>
+                        <input type="text" id="nomeCliente" required placeholder="Nome completo">
+                    </div>
+                    <div>
+                        <label for="cpfCliente">CPF do Cliente *</label>
+                        <input type="text" id="cpfCliente" required placeholder="000.000.000-00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label for="telefone">Telefone *</label>
+                        <input type="tel" id="telefone" required placeholder="(00) 00000-0000">
+                    </div>
+                    <div>
+                        <label for="formaPagamento">Forma de Pagamento *</label>
+                        <input type="text" id="formaPagamento" required placeholder="Ex: PIX, Depósito">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>🎉 Dados do Evento</h3>
+                <div class="form-row">
+                    <div>
+                        <label for="evento">Tipo de Evento *</label>
+                        <input type="text" id="evento" required placeholder="Ex: Casamento, Aniversário">
+                    </div>
+                    <div>
+                        <label for="dataEvento">Data do Evento *</label>
+                        <input type="date" id="dataEvento" required>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div>
+                        <label for="localEvento">Local do Evento *</label>
+                        <input type="text" id="localEvento" required placeholder="Endereço completo">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>🍰 Itens do Orçamento</h3>
+                <table id="itensTabela">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%">Produto</th>
+                            <th style="width: 15%">Qtd.</th>
+                            <th style="width: 20%">Valor Unit. (R$)</th>
+                            <th style="width: 20%">Total (R$)</th>
+                            <th style="width: 10%">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" name="produto[]" placeholder="Ex: Brigadeiro Gourmet" required></td>
+                            <td><input type="number" name="quantidade[]" placeholder="10" min="1" required></td>
+                            <td><input type="number" name="valorUnitario[]" placeholder="3.50" step="0.01" min="0" required></td>
+                            <td><input type="text" name="totalItem[]" readonly style="background: #f5f5f5;"></td>
+                            <td><button type="button" class="remove-btn" onclick="removerItem(this)">Remover</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button type="button" id="adicionarItem">+ Adicionar Item</button>
+                <div class="valor-total" id="valorTotal">Total: R$ 0,00</div>
+            </div>
+
+            <div class="center-button">
+                <button type="button" id="gerarOrcamento">📄 Gerar Orçamento</button>
+                <button type="button" id="gerarContrato">📋 Gerar Contrato</button>
+            </div>
+        </form>
+    </main>
+
+    <footer>
+        <p><strong>Regina Ribas Doces Finos</strong></p>
+        <p>Rua Madre Mary Marceline 175, Itaipu, Niterói - RJ</p>
+        <p>Contato: (21) 96648-6222</p>
+    </footer>
+
+    <script>
+        function calcularTotal(element) {
+            const linha = element.parentElement.parentElement;
+            const quantidadeInput = linha.querySelector('input[name="quantidade[]"]');
+            const valorUnitarioInput = linha.querySelector('input[name="valorUnitario[]"]');
+            const totalInput = linha.querySelector('input[name="totalItem[]"]');
+            
+            const quantidade = parseFloat(String(quantidadeInput.value).replace(',', '.')) || 0;
+            const valorUnitario = parseFloat(String(valorUnitarioInput.value).replace(',', '.')) || 0;
+            const total = quantidade * valorUnitario;
+            
+            totalInput.value = total.toFixed(2);
+            atualizarValorTotal();
+        }
+
+        function atualizarValorTotal() {
+            const totais = document.querySelectorAll('input[name="totalItem[]"]');
+            let soma = 0;
+            totais.forEach(input => {
+                soma += parseFloat(String(input.value).replace(',', '.')) || 0;
+            });
+            document.getElementById('valorTotal').textContent = `Total: R$ ${soma.toFixed(2).replace('.', ',')}`;
+        }
+
+        function adicionarEventosCalculo(linha) {
+            const quantidadeInput = linha.querySelector('input[name="quantidade[]"]');
+            const valorUnitarioInput = linha.querySelector('input[name="valorUnitario[]"]');
+            
+            if (quantidadeInput) {
+                quantidadeInput.addEventListener('input', function() {
+                    calcularTotal(this);
+                });
+            }
+            
+            if (valorUnitarioInput) {
+                valorUnitarioInput.addEventListener('input', function() {
+                    calcularTotal(this);
+                });
+            }
+        }
+
+        document.getElementById('adicionarItem').addEventListener('click', () => {
+            const tabela = document.querySelector('#itensTabela tbody');
+            const novaLinha = document.createElement('tr');
+            novaLinha.innerHTML = `
+                <td><input type="text" name="produto[]" placeholder="Ex: Brigadeiro Gourmet" required></td>
+                <td><input type="number" name="quantidade[]" placeholder="10" min="1" required></td>
+                <td><input type="number" name="valorUnitario[]" placeholder="3.50" step="0.01" min="0" required></td>
+                <td><input type="text" name="totalItem[]" readonly style="background: #f5f5f5;"></td>
+                <td><button type="button" class="remove-btn" onclick="removerItem(this)">Remover</button></td>
+            `;
+            tabela.appendChild(novaLinha);
+            
+            // Adicionar eventos de cálculo à nova linha
+            adicionarEventosCalculo(novaLinha);
+        });
+
+        function removerItem(botao) {
+            const linhas = document.querySelectorAll('#itensTabela tbody tr');
+            if (linhas.length > 1) {
+                botao.parentElement.parentElement.remove();
+                atualizarValorTotal();
+            } else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Atenção',
+                    text: 'É necessário ter pelo menos um item no orçamento.',
+                    confirmButtonColor: '#8B4513'
+                });
+            }
+        }
+
+        function validarFormulario() {
+            const nomeCliente = document.getElementById('nomeCliente').value.trim();
+            const cpfCliente = document.getElementById('cpfCliente').value.trim();
+            const evento = document.getElementById('evento').value.trim();
+            const localEvento = document.getElementById('localEvento').value.trim();
+            const dataEvento = document.getElementById('dataEvento').value;
+            const formaPagamento = document.getElementById('formaPagamento').value.trim();
+            const telefone = document.getElementById('telefone').value.trim();
+
+            if (!nomeCliente || !cpfCliente || !evento || !localEvento || !dataEvento || !formaPagamento || !telefone) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Campos Obrigatórios',
+                    text: 'Por favor, preencha todos os campos obrigatórios.',
+                    confirmButtonColor: '#8B4513'
+                });
+                return false;
+            }
+
+            const itens = Array.from(document.querySelectorAll('#itensTabela tbody tr'));
+            for (let i = 0; i < itens.length; i++) {
+                const row = itens[i];
+                const produto = row.querySelector('input[name="produto[]"]').value.trim();
+                const quantidade = row.querySelector('input[name="quantidade[]"]').value;
+                const valorUnitario = row.querySelector('input[name="valorUnitario[]"]').value;
+
+                if (!produto || !quantidade || !valorUnitario || quantidade <= 0 || valorUnitario < 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Itens Inválidos',
+                        text: `Por favor, preencha corretamente o item ${i + 1}.`,
+                        confirmButtonColor: '#8B4513'
+                    });
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function gerarDocumento(tipoDocumento) {
+            if (!validarFormulario()) {
+                return;
+            }
+
+            const data = {
+                nomeCliente: document.getElementById('nomeCliente').value,
+                cpfCliente: document.getElementById('cpfCliente').value,
+                evento: document.getElementById('evento').value,
+                localEvento: document.getElementById('localEvento').value,
+                dataEvento: document.getElementById('dataEvento').value,
+                formaPagamento: document.getElementById('formaPagamento').value,
+                telefone: document.getElementById('telefone').value,
+                itens: Array.from(document.querySelectorAll('#itensTabela tbody tr')).map(row => ({
+                    produto: row.querySelector('input[name="produto[]"]').value,
+                    quantidade: row.querySelector('input[name="quantidade[]"]').value,
+                    valorUnitario: row.querySelector('input[name="valorUnitario[]"]').value,
+                    totalItem: row.querySelector('input[name="totalItem[]"]').value
+                })),
+                total: document.getElementById('valorTotal').textContent,
+                tipoDocumento: tipoDocumento
+            };
+
+            const tipoDoc = tipoDocumento === 'orcamento' ? 'Orçamento' : 'Contrato';
+
+            // Modal de progresso com etapas
+            let progressHtml = `
+                <div class="custom-loader"></div>
+                <div class="progress-steps">
+                    <div class="progress-step active" id="step1">
+                        <div class="step-icon">⏳</div>
+                        <span>Validando dados...</span>
+                    </div>
+                    <div class="progress-step" id="step2">
+                        <div class="step-icon">⏳</div>
+                        <span>Criando documento...</span>
+                    </div>
+                    <div class="progress-step" id="step3">
+                        <div class="step-icon">⏳</div>
+                        <span>Gerando PDF...</span>
+                    </div>
+                    <div class="progress-step" id="step4">
+                        <div class="step-icon">⏳</div>
+                        <span>Salvando no Google Drive...</span>
+                    </div>
+                    <div class="progress-step" id="step5">
+                        <div class="step-icon">⏳</div>
+                        <span>Finalizando...</span>
+                    </div>
+                </div>
+            `;
+
+            Swal.fire({
+                title: `Gerando ${tipoDoc}...`,
+                html: progressHtml,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    // Simular progresso visual
+                    setTimeout(() => updateStep('step1', 'completed'), 500);
+                    setTimeout(() => updateStep('step2', 'active'), 500);
+                    setTimeout(() => updateStep('step2', 'completed'), 2000);
+                    setTimeout(() => updateStep('step3', 'active'), 2000);
+                    setTimeout(() => updateStep('step3', 'completed'), 3500);
+                    setTimeout(() => updateStep('step4', 'active'), 3500);
+                }
+            });
+
+            google.script.run
+                .withSuccessHandler(response => {
+                    console.log('Resposta do servidor:', response);
+                    
+                    updateStep('step4', 'completed');
+                    updateStep('step5', 'active');
+                    
+                    setTimeout(() => {
+                        updateStep('step5', 'completed');
+                        
+                        // FECHAR O MODAL DE PROGRESSO ANTES DE ABRIR O DE SUCESSO
+                        Swal.close();
+                        
+                        setTimeout(() => {
+                            const fileUrl = response.fileUrlOrcamento || response.fileUrlContrato;
+                            const fileName = response.fileName || `${tipoDoc}.pdf`;
+                            const fileSize = response.fileSize ? (response.fileSize / 1024).toFixed(2) + ' KB' : 'N/A';
+                            
+                            Swal.fire({
+                                icon: 'success',
+                                title: `${tipoDoc} Gerado com Sucesso! ✅`,
+                                html: `
+                                    <div style="text-align: left; padding: 20px;">
+                                        <p style="margin-bottom: 10px;"><strong>📄 Arquivo:</strong> ${fileName}</p>
+                                        <p style="margin-bottom: 10px;"><strong>📦 Tamanho:</strong> ${fileSize}</p>
+                                        <p style="margin-bottom: 20px;"><strong>✅ Status:</strong> Salvo no Google Drive</p>
+                                        <a href="${fileUrl}" target="_blank" style="display: inline-block; background: #8B4513; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 10px;">
+                                            🔗 Abrir PDF no Drive
+                                        </a>
+                                    </div>
+                                `,
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#8B4513',
+                                width: '600px'
+                            });
+                        }, 300);
+                    }, 500);
+                })
+                .withFailureHandler(error => {
+                    console.error('Erro:', error);
+                    
+                    updateStep('step4', 'error');
+                    updateStep('step5', 'error');
+                    
+                    // FECHAR O MODAL DE PROGRESSO ANTES DE ABRIR O DE ERRO
+                    Swal.close();
+                    
+                    setTimeout(() => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro ao Gerar Documento ❌',
+                            html: `
+                                <div style="text-align: left; padding: 20px;">
+                                    <p style="margin-bottom: 10px;"><strong>Detalhes do erro:</strong></p>
+                                    <p style="background: #f5f5f5; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 0.9rem; word-wrap: break-word;">
+                                        ${error.message || 'Erro desconhecido. Verifique sua conexão e tente novamente.'}
+                                    </p>
+                                    <p style="margin-top: 15px; font-size: 0.9rem;">
+                                        <strong>Possíveis soluções:</strong><br>
+                                        • Verifique sua conexão com a internet<br>
+                                        • Confirme se o ID da pasta do Drive está correto<br>
+                                        • Verifique as permissões de acesso ao Drive<br>
+                                        • Tente novamente em alguns instantes
+                                    </p>
+                                </div>
+                            `,
+                            confirmButtonText: 'Tentar Novamente',
+                            confirmButtonColor: '#8B4513',
+                            showCancelButton: true,
+                            cancelButtonText: 'Cancelar',
+                            width: '600px'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                gerarDocumento(tipoDocumento);
+                            }
+                        });
+                    }, 300);
+                })
+                .processarDocumento(data);
+        }
+
+        function updateStep(stepId, status) {
+            const step = document.getElementById(stepId);
+            if (!step) return;
+            
+            step.classList.remove('active', 'completed', 'error');
+            step.classList.add(status);
+            
+            const icon = step.querySelector('.step-icon');
+            if (status === 'completed') {
+                icon.textContent = '✅';
+            } else if (status === 'error') {
+                icon.textContent = '❌';
+            } else if (status === 'active') {
+                icon.textContent = '⏳';
+            }
+        }
+
+        function limparFormulario() {
+            // Limpar campos do cliente
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('cpfCliente').value = '';
+            document.getElementById('telefone').value = '';
+            document.getElementById('formaPagamento').value = '';
+            
+            // Limpar dados do evento
+            document.getElementById('evento').value = '';
+            document.getElementById('dataEvento').value = '';
+            document.getElementById('localEvento').value = '';
+            
+            // Limpar tabela de itens - deixar apenas uma linha em branco
+            const tbody = document.querySelector('#itensTabela tbody');
+            tbody.innerHTML = `
+                <tr>
+                    <td><input type="text" name="produto[]" placeholder="Ex: Brigadeiro Gourmet" required></td>
+                    <td><input type="number" name="quantidade[]" placeholder="10" min="1" required></td>
+                    <td><input type="number" name="valorUnitario[]" placeholder="3.50" step="0.01" min="0" required></td>
+                    <td><input type="text" name="totalItem[]" readonly style="background: #f5f5f5;"></td>
+                    <td><button type="button" class="remove-btn" onclick="removerItem(this)">Remover</button></td>
+                </tr>
+            `;
+            
+            // Readicionar eventos à primeira linha
+            const primeiraLinha = tbody.querySelector('tr');
+            adicionarEventosCalculo(primeiraLinha);
+            
+            // Atualizar total
+            atualizarValorTotal();
+            
+            // Mostrar mensagem de confirmação
+            Swal.fire({
+                icon: 'info',
+                title: 'Formulário Limpo',
+                text: 'Pronto para gerar um novo documento!',
+                timer: 2000,
+                showConfirmButton: false,
+                toast: true,
+                position: 'top-end'
+            });
+        }
+
+        document.getElementById('gerarOrcamento').addEventListener('click', () => gerarDocumento("orcamento"));
+        document.getElementById('gerarContrato').addEventListener('click', () => gerarDocumento("contrato"));
+
+        // Inicializar eventos de cálculo na primeira linha ao carregar a página
+        document.addEventListener('DOMContentLoaded', function() {
+            const primeiraLinha = document.querySelector('#itensTabela tbody tr');
+            if (primeiraLinha) {
+                adicionarEventosCalculo(primeiraLinha);
+            }
+        });
+
+        // Adicionar formatação automática ao CPF
+        document.getElementById('cpfCliente').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+
+        // Adicionar formatação automática ao telefone
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+    </script>
+</body>
+</html>
